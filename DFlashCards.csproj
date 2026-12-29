@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><Version>1.0.0</Version><ApplicationIcon>DFlashCards.ico</ApplicationIcon><DebugType>none</DebugType><EnableDefaultCompileItems>false</EnableDefaultCompileItems><EnableDefaultPageItems>false</EnableDefaultPageItems><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><OutputType>WinExe</OutputType><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+<ItemGroup><Compile Include="MainWindow.xaml.cs;Workspace.cs;Core.cs;Checks.cs;Settings.cs"/><Page Include="MainWindow.xaml"/>
+<PackageReference Include="PdfPig" Version="0.1.14"/>
+<PackageReference Include="HtmlAgilityPack" Version="1.12.4"/>
+</ItemGroup>
+</Project>

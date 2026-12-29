@@ -1,0 +1,14 @@
+*
+!.gitignore
+!DFlashCards.csproj
+!DFlashCards.ico
+!MainWindow.xaml
+!MainWindow.xaml.cs
+!Core.cs
+!Workspace.cs
+!Settings.cs
+!Checks.cs
+!README.md
+!Setup.iss
+!Build.ps1
+!Dashboard.png
