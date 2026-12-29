@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Download DFlashCards, a Windows study app. Turn documents into flashcards with local AI, review each answer, and study your saved decks offline.">
+  <meta name="theme-color" content="#0b151c">
+  <title>DFlashCards — Local flashcards for Windows</title>
+  <link rel="icon" href="brand.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main" class="skip">Skip to content</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v13m-6-6 6 6 6-6M4 16v5h16v-5"/></symbol>
+    <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></symbol>
+  </svg>
+  <header class="wrap">
+    <a href="./" class="logo"><img src="brand.png" width="39" height="39" alt="">DFlashCards</a>
+    <nav aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#setup">Local AI</a>
+      <a href="#download">Download</a>
+    </nav>
+    <a class="external" href="https://github.com/dhruv-bajaj/DFlashCards">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </header>
+  <main id="main">
+    <section class="hero wrap">
+      <div>
+        <a class="release" href="https://github.com/dhruv-bajaj/DFlashCards/releases/tag/v1.1.0">v1.1.0 &nbsp; / &nbsp; Release notes <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <h1>Make cards.<br><em>Study offline.</em></h1>
+        <p>Turn notes and documents into flashcards on your Windows PC. Review the drafts, keep the cards you want, and star the ones worth another look.</p>
+        <a class="button" href="https://github.com/dhruv-bajaj/DFlashCards/releases/latest/download/DFlashCards-Setup.exe"><svg aria-hidden="true"><use href="#win"/></svg>Download for Windows</a>
+        <div class="meta">x64 · Unsigned installer · <a href="#verify">Verify download</a></div>
+      </div>
+      <figure>
+        <a class="screen" href="home.png"><img src="home.png" width="1050" height="700" alt="DFlashCards home with options to import notes or write a card" fetchpriority="high"></a>
+        <figcaption><span>Windows app · Dark and light themes</span><a href="home.png">View full size <svg aria-hidden="true"><use href="#arrow"/></svg></a></figcaption>
+      </figure>
+    </section>
+    <section class="light" id="features">
+      <div class="wrap section">
+        <div class="label">Features</div>
+        <h2>From first draft to revision</h2>
+        <div class="features">
+          <article>
+            <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M5 3h14l8 8v18H5zM19 3v9h8M10 17h12M10 22h8"/></svg>
+            <h3>Start with your material</h3>
+            <p>Drop a folder, paste notes, or add text PDFs, Word documents, PowerPoint slides, Markdown, text files and saved HTML pages.</p>
+          </article>
+          <article>
+            <svg aria-hidden="true" viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="19" rx="3"/><path d="M8 3h16M10 16l4 4 8-8"/></svg>
+            <h3>Choose what to save</h3>
+            <p>Check each generated answer against its source excerpt. Save all drafts or only the ones you select. You can also write cards by hand.</p>
+          </article>
+          <article>
+            <svg aria-hidden="true" viewBox="0 0 32 32"><path d="M16 2l4 10 11 1-8 7 2 10-9-5-9 5 2-10-8-7 11-1z"/></svg>
+            <h3>Revisit tricky questions</h3>
+            <p>Study one deck or shuffle several together. Star individual cards to collect them in Revision, then unstar them when you feel confident.</p>
+          </article>
+        </div>
+        <aside aria-label="Study shortcuts"><strong>Study shortcuts</strong><span><kbd>Space</kbd> Reveal answer</span><span><kbd>←</kbd> <kbd>→</kbd> Navigate</span><span><kbd>R</kbd> Star</span><span><kbd>S</kbd> Shuffle</span><span><kbd>F11</kbd> Full screen</span></aside>
+      </div>
+    </section>
+    <section class="wrap section split" id="download">
+      <div>
+        <div class="label">Windows 10 and 11 · x64</div>
+        <h2>Build your first deck</h2>
+        <p>Run the installer and open DFlashCards from the Start menu. The .NET runtime is included. To start without AI, select <strong>Write a card</strong> and enter a deck name, question and answer.</p>
+        <a class="button" href="https://github.com/dhruv-bajaj/DFlashCards/releases/latest/download/DFlashCards-Setup.exe"><svg aria-hidden="true"><use href="#down"/></svg>Download installer</a>
+        <p><a href="#setup">Set up local generation ↓</a></p>
+      </div>
+      <figure>
+        <a class="screen" href="create.png"><img src="create.png" alt="Create cards screen with a file drop area, notes field and deck name" width="1050" height="700" loading="lazy"></a>
+        <figcaption><span>Create cards</span><a href="create.png">View full size <svg aria-hidden="true"><use href="#arrow"/></svg></a></figcaption>
+      </figure>
+    </section>
+    <section class="wrap section split" id="setup">
+      <div>
+        <div class="label">Optional local AI</div>
+        <h2>Generate drafts with Gemma</h2>
+        <p>Ollama runs the model on your computer. Download it once to generate drafts offline. Saved decks work even when Ollama is closed.</p>
+        <p><a href="https://github.com/dhruv-bajaj/DFlashCards#set-up-local-generation">Full setup and troubleshooting ↗</a></p>
+      </div>
+      <ol>
+        <li>Install <a href="https://ollama.com/download/windows">Ollama for Windows</a> and leave it running.</li>
+        <li>Open a new PowerShell window. Download Gemma and confirm it appears in the list.
+          <pre><code>ollama pull gemma4:e2b
+ollama list</code></pre>
+        </li>
+        <li>In DFlashCards, open <strong>Settings → Test connection and refresh models</strong>. Choose <strong>gemma4:e2b</strong>.</li>
+        <li>Open <strong>Create cards</strong>, add material, name the deck and select <strong>Generate drafts</strong>. Review each answer before saving.</li>
+      </ol>
+    </section>
+    <section class="wrap section split" id="releases">
+      <div><div class="label">Release history</div><h2>What’s new</h2><p>Use <strong>Settings → Check now</strong> to check for updates. Close the app before running a new installer.</p></div>
+      <div>
+        <dl>
+          <div><dt>v1.1.0</dt><dd><a href="https://github.com/dhruv-bajaj/DFlashCards/releases/tag/v1.1.0">Redesigned study experience ↗</a><br>Recent decks, drag-and-drop import, one-click stars and study progress.</dd></div>
+          <div><dt>v1.0.0</dt><dd><a href="https://github.com/dhruv-bajaj/DFlashCards/releases/tag/v1.0.0">First Windows release ↗</a><br>Local generation, saved decks, shuffle and offline revision.</dd></div>
+        </dl>
+        <details id="verify">
+          <summary>Verify the installer</summary>
+          <p>The installer is unsigned. In your download folder, run this PowerShell command and compare the result with the SHA-256 in the <a href="https://github.com/dhruv-bajaj/DFlashCards/releases/latest">matching release notes</a>.</p>
+          <pre><code>Get-FileHash .\DFlashCards-Setup.exe -Algorithm SHA256</code></pre>
+        </details>
+        <details><summary>Where are my cards stored?</summary><p>The app stores decks and excerpts in plain text in <code>%LOCALAPPDATA%\DFlashCards</code>. Close the app before backing up this folder. You can disable startup update checks in Settings.</p></details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="logo" href="./"><img src="brand.png" width="32" height="32" alt="">DFlashCards</a>
+    <a href="https://github.com/dhruv-bajaj/DFlashCards">GitHub</a>
+    <a href="https://github.com/dhruv-bajaj/DFlashCards/releases">All releases</a>
+    <a href="https://github.com/dhruv-bajaj/DFlashCards/issues">Report an issue</a>
+  </footer>
+</body>
+</html>

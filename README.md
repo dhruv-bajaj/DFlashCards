@@ -2,7 +2,7 @@
 
 A Windows desktop app for turning local documents and notes into flashcards. Generate drafts with Ollama, keep only the cards you want, and study offline. You can also create and review cards without installing a model.
 
-[Download the Windows x64 installer](https://github.com/dhruv-bajaj/DFlashCards/releases/latest/download/DFlashCards-Setup.exe) · [Release notes](https://github.com/dhruv-bajaj/DFlashCards/releases/latest)
+[Website](https://dhruv-bajaj.github.io/DFlashCards/) · [Download the Windows x64 installer](https://github.com/dhruv-bajaj/DFlashCards/releases/latest/download/DFlashCards-Setup.exe) · [Release notes](https://github.com/dhruv-bajaj/DFlashCards/releases/latest)
 
 ![DFlashCards dashboard with an empty library](Dashboard.png)
 

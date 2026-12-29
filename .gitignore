@@ -13,3 +13,11 @@
 !Build.ps1
 !Dashboard.png
 !Experience.cs
+!/docs/
+/docs/*
+!/docs/index.html
+!/docs/style.css
+!/docs/.nojekyll
+!/docs/brand.png
+!/docs/home.png
+!/docs/create.png
