@@ -7,11 +7,11 @@ public partial class MainWindow
 {
     record DeckRow(string Name, int Count, int Flags)
     {
-        public string Label => $"{Name}      ·      {Count} cards      ·      {Flags} marked";
+        public string Details => $"{Count} {(Count == 1 ? "card" : "cards")}  ·  {Flags} starred";
     }
     record Row(Entry Item)
     {
-        public string Label => $"{(Item.Card.Marked ? "★  " : "")}{Item.Deck}   /   {Item.Card.Question}\n{Item.Card.Answer}";
+        public string Star => Item.Card.Marked ? "★" : "☆";
     }
     string[] Selection() => Decks.SelectedItems.Cast<DeckRow>().Select(x => x.Name).ToArray();
     IEnumerable<Entry> Current() { var names = Selection().ToHashSet(); return library.Where(x => names.Contains(x.Deck)); }
@@ -28,20 +28,20 @@ public partial class MainWindow
         Summary.Text = $"{groups.Count} decks      /      {library.Count} cards      /      {library.Count(e => e.Card.Marked)} marked";
         Filter(null!, null!);
         var saved = library.Select(x => x.Card).ToHashSet(ReferenceEqualityComparer.Instance); study.RemoveAll(c => !saved.Contains(c));
-        if (index >= study.Count) index = 0;
-        ShowCard();
+        if (index >= study.Count) index = 0; if (library.Count == 0 && Tabs.SelectedIndex == 5) Tabs.SelectedIndex = 0;
+        ShowCard(); Home();
     }
     void Filter(object s, RoutedEventArgs e)
     {
         if (Marked == null) return;
         var names = Selection().ToHashSet();
         Cards.ItemsSource = library.Where(x => names.Contains(x.Deck) && (x.Card.Question + " " + x.Card.Answer).Contains(Search.Text, StringComparison.OrdinalIgnoreCase)).Select(x => new Row(x)).ToList();
-        Marked.ItemsSource = Revision().Select(x => new Row(x)).ToList();
+        Marked.ItemsSource = Revision().Select(x => new Row(x)).ToList(); EnableTools();
     }
     void Navigate(object s, SelectionChangedEventArgs e)
     {
         if (e.OriginalSource != Tabs || !IsLoaded) return;
-        if (Tabs.SelectedIndex == 5 && study.Count == 0) BeginSession(library, false);
+        if (Tabs.SelectedIndex == 0) Home(); if (Tabs.SelectedIndex == 5 && study.Count == 0 && library.Count > 0) BeginSession(library, false);
         if (Tabs.SelectedIndex != 5 && full) Fullscreen();
     }
     void GoCreate(object s, RoutedEventArgs e) => Tabs.SelectedIndex = 1;
@@ -65,13 +65,13 @@ public partial class MainWindow
     {
         var batch = study.ToArray(); Random.Shared.Shuffle(batch); study = batch.ToList(); index = 0; ShowCard();
     }
-    void Previous(object s, RoutedEventArgs e) { if (study.Count > 0) index = (index + study.Count - 1) % study.Count; ShowCard(); }
-    void Next(object s, RoutedEventArgs e) { if (study.Count > 0) index = (index + 1) % study.Count; ShowCard(); }
+    void Previous(object s, RoutedEventArgs e) { if (index > 0) index--; ShowCard(); }
+    void Next(object s, RoutedEventArgs e) { if (study.Count == 0) return; if (index + 1 == study.Count) { Status.Text = $"Session complete. You reviewed {study.Count} cards."; study.Clear(); index = 0; ShowCard(); Home(); Tabs.SelectedIndex = 0; return; } index++; ShowCard(); }
     void Reveal(object s, RoutedEventArgs e) => ShowCard(Answer.Text == "");
     void ShowCard(bool reveal = false)
     {
         var c = study.ElementAtOrDefault(index);
-        Position.Text = c == null ? "" : $"{index + 1} / {study.Count}";
+        Progress.Maximum = Math.Max(1, study.Count); Progress.Value = c == null ? 0 : index + 1; Flag.IsEnabled = Flip.IsEnabled = Reshuffle.IsEnabled = Forward.IsEnabled = c != null; BackCard.IsEnabled = index > 0; Forward.Content = index == study.Count - 1 ? "Finish" : "Next  →"; Position.Text = c == null ? "" : $"{index + 1} / {study.Count}";
         Question.Text = c?.Question ?? "Choose a deck or save cards to start studying.";
         StudySource.Text = c == null ? "" : library.First(x => ReferenceEquals(x.Card, c)).Deck + "   /   " + c.Source;
         Answer.Text = reveal ? c?.Answer ?? "" : "";
@@ -126,10 +126,10 @@ public partial class MainWindow
             var box = new TextBox { Text = text, Height = height, AcceptsReturn = height > 50, Margin = new Thickness(0, 6, 0, 14) };
             panel.Children.Add(box); return box;
         }
-        var name = Field("Deck", old?.Deck ?? names.FirstOrDefault() ?? "", 42);
+        var name = Field("Deck", old?.Deck ?? (rename || Tabs.SelectedIndex == 3 ? names.FirstOrDefault() ?? "" : Deck.Text.Trim()), 42);
         var q = rename ? null : Field("Question", old?.Card.Question ?? "", 92);
         var a = rename ? null : Field("Answer", old?.Card.Answer ?? "", 150);
-        var save = new Button { Content = "Save", Style = (Style)Resources["primary"] }; panel.Children.Add(save);
+        var save = new Button { Content = "Save", Style = (Style)Resources["primary"] }; var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right }; footer.Children.Add(new Button { Content = "Cancel", IsCancel = true }); footer.Children.Add(save); panel.Children.Add(footer); win.Loaded += (_, _) => { if (q != null && name.Text.Length > 0) q.Focus(); else name.Focus(); };
         save.Click += (_, _) =>
         {
             var deck = name.Text.Trim();
@@ -145,7 +145,7 @@ public partial class MainWindow
                 var card = new Card(q!.Text.Trim(), a!.Text.Trim(), old?.Card.Quote ?? "", old?.Card.Source ?? "Manual") { Marked = old?.Card.Marked ?? false };
                 if (old != null) changes[changes.FindIndex(x => ReferenceEquals(x, old))] = new(deck, card); else changes.Add(new(deck, card));
             }
-            if (Commit(changes, deck)) win.DialogResult = true;
+            if (Commit(changes, deck)) { Search.Clear(); Tabs.SelectedIndex = 3; win.DialogResult = true; }
         };
         win.ShowDialog();
     }
@@ -154,7 +154,7 @@ public partial class MainWindow
     {
         if (!full) previous = WindowState;
         WindowState = WindowState.Normal; WindowStyle = full ? WindowStyle.SingleBorderWindow : WindowStyle.None;
-        WindowState = full ? previous : WindowState.Maximized; full = !full;
+        WindowState = full ? previous : WindowState.Maximized; full = !full; Rail.Visibility = VisibleIf(!full); Tabs.Tag = full ? "focus" : "";
     }
     void Shortcuts(object s, KeyEventArgs e)
     {

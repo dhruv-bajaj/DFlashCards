@@ -24,13 +24,16 @@ public partial class MainWindow : Window
     }
     public MainWindow()
     {
-        InitializeComponent(); Drafts.ItemsSource = drafts; Setup(); RefreshDecks();
+        InitializeComponent();
+        var icon = new System.Windows.Media.Imaging.IconBitmapDecoder(new Uri("pack://application:,,,/DFlashCards;component/DFlashCards.ico"), System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+        Brand.Source = icon.Frames.OrderBy(frame => frame.PixelWidth).Last();
+        Drafts.ItemsSource = drafts; Setup(); RefreshDecks(); LabelDrafts();
         Closing += (_, e) => { if ((pending != null || drafts.Count > 0) && !Confirm("Stop generation and discard unsaved drafts?")) e.Cancel = true; else pending?.Cancel(); };
     }
     bool Confirm(string s) => MessageBox.Show(this, s, "DFlashCards", MessageBoxButton.YesNo) == MessageBoxResult.Yes;
     void AddFiles(IEnumerable<string> files)
     {
-        foreach (var path in files) if (!Files.Items.Contains(path)) Files.Items.Add(path);
+        foreach (var path in files) if (!Files.Items.Contains(path)) Files.Items.Add(path); if (Deck.Text.Trim() == "" && Files.Items.Count > 0) Deck.Text = Path.GetFileNameWithoutExtension((string)Files.Items[0]); Validate();
         Status.Text = $"{Files.Items.Count} files selected. Each section runs locally in sequence.";
     }
     void PickFiles(object s, RoutedEventArgs e)
@@ -44,16 +47,16 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog() != true) return;
         try { AddFiles(Import.Folder(dialog.FolderName)); } catch (Exception ex) { Status.Text = ex.Message; }
     }
-    void Clear(object s, RoutedEventArgs e) { Files.Items.Clear(); Notes.Clear(); Status.Text = "Sources cleared."; }
+    void Clear(object s, RoutedEventArgs e) { Files.Items.Clear(); Notes.Clear(); Validate(); Status.Text = "Sources cleared."; }
     void Cancel(object s, RoutedEventArgs e) => pending?.Cancel();
-    void LabelDrafts() => DraftLabel.Text = $"{drafts.Count} drafts   /   {target}     •     Check answers against the excerpts before saving.";
+
     async void Generate(object s, RoutedEventArgs e)
     {
         if (drafts.Count > 0) { Tabs.SelectedIndex = 2; Status.Text = "Save or discard the remaining drafts before starting again."; return; }
         target = Deck.Text.Trim();
         if (target == "" || (Files.Items.Count == 0 && string.IsNullOrWhiteSpace(Notes.Text))) { Status.Text = "Enter a deck name and add study material."; return; }
         pending = new(); var token = pending.Token;
-        Models.IsEnabled = Inputs.IsEnabled = Start.IsEnabled = false; Stop.IsEnabled = true;
+        Models.IsEnabled = Inputs.IsEnabled = Start.IsEnabled = false; Stop.IsEnabled = true; Validate();
         Status.Text = "Reading sources…";
         var paths = Files.Items.Cast<string>().ToArray(); var notes = Notes.Text;
         var skipped = new List<string>();
@@ -98,7 +101,7 @@ public partial class MainWindow : Window
         {
             if (skipped.Count > 0) Status.Text += $" Skipped {skipped.Count} files or sections, including {skipped[0]}.";
             pending.Dispose(); pending = null; Models.IsEnabled = Inputs.IsEnabled = Start.IsEnabled = true; Stop.IsEnabled = false;
-            LabelDrafts(); if (drafts.Count > 0) Tabs.SelectedIndex = 2;
+            LabelDrafts(); if (drafts.Count > 0 && Tabs.SelectedIndex == 1) Tabs.SelectedIndex = 2;
         }
     }
     void SaveAll(object s, RoutedEventArgs e) => Save(true);
@@ -111,7 +114,8 @@ public partial class MainWindow : Window
         try { Library.Save([.. library, .. entries]); } catch (Exception err) { Status.Text = "Save failed. " + err.Message; return; }
         library.AddRange(entries);
         foreach (var c in batch) drafts.Remove(c);
-        LabelDrafts(); RefreshDecks(target); Status.Text = $"Saved {entries.Count} cards to {target}.";
+        LabelDrafts(); Search.Clear(); RefreshDecks(target); if (drafts.Count == 0 && pending == null) { Files.Items.Clear(); Notes.Clear(); Deck.Clear(); Validate(); Tabs.SelectedIndex = 3; }
+        Status.Text = $"Saved {entries.Count} cards to {target}.";
     }
     void Discard(object s, RoutedEventArgs e)
     {

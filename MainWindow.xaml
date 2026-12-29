@@ -1,4 +1,4 @@
-<Window x:Class="DFlashCards.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="DFlashCards" Width="1160" Height="800" MinWidth="995" MinHeight="650" WindowStartupLocation="CenterScreen" Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="15" PreviewKeyDown="Shortcuts">
+<Window x:Class="DFlashCards.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="DFlashCards" Width="1160" Height="810" MinWidth="995" MinHeight="660" WindowStartupLocation="CenterScreen" Background="{DynamicResource Base}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="15" PreviewKeyDown="Shortcuts">
 <Window.Resources>
 <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
 <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
@@ -11,69 +11,146 @@
 <Style TargetType="TextBox"><Setter Property="Background" Value="{DynamicResource Field}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="CaretBrush" Value="{DynamicResource Accent}"/><Setter Property="Padding" Value="10,8"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/></Style>
 <Style TargetType="ListBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Background" Value="{DynamicResource Field}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="6"/></Style>
 <Style TargetType="ListBoxItem"><Setter Property="Padding" Value="8,6"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="5"><ContentPresenter/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Card}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Selected}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
-<Style TargetType="TabItem"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem"><Border Margin="0,3,16,3" Width="158" Background="{TemplateBinding Background}" Padding="18,13" CornerRadius="8"><TextBlock Text="{TemplateBinding Header}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"/></Border><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Card}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Selected}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
-</Window.Resources>
-<Border Background="{DynamicResource Base}" Padding="24"><DockPanel>
-<DockPanel DockPanel.Dock="Top" Margin="0,0,0,20"><Button DockPanel.Dock="Right" Name="Update" Click="OpenRelease" Visibility="Collapsed" Style="{StaticResource primary}"/><TextBlock DockPanel.Dock="Right" Name="ModelStatus" Foreground="{DynamicResource Accent}" VerticalAlignment="Center" Margin="10,0,18,0"/><TextBlock FontSize="25" FontWeight="Bold" Text="DFlashCards"/></DockPanel>
-<TextBlock DockPanel.Dock="Bottom" Name="Status" Margin="0,14,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="Ready"/>
-<TabControl Name="Tabs" TabStripPlacement="Left" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" Padding="22" SelectionChanged="Navigate">
-<TabItem Header="Dashboard"><StackPanel VerticalAlignment="Center" Margin="30">
-<TextBlock Text="Your study library" FontSize="34" FontWeight="SemiBold"/>
-<TextBlock Name="Summary" FontSize="20" Foreground="{DynamicResource Accent}" Margin="0,15,0,28"/>
-<WrapPanel><Button Content="Generate cards" Style="{StaticResource primary}" Click="GoCreate"/><Button Content="My decks" Click="GoDecks"/><Button Content="Shuffle all" Click="MixAll"/><Button Content="Review marked" Click="ReviewMarked"/></WrapPanel>
-<TextBlock Margin="0,32,0,0" Text="Import documents or paste notes, review the drafts, then save the cards you want." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
-</StackPanel></TabItem><TabItem Header="Generate"><DockPanel>
-<StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,15,0,0"><Button Name="Start" Style="{StaticResource primary}" Click="Generate" Content="Generate cards"/><Button Name="Stop" Click="Cancel" IsEnabled="False" Content="Stop"/></StackPanel>
-<DockPanel Name="Inputs">
-<StackPanel DockPanel.Dock="Top">
-<TextBlock Text="Deck name" FontWeight="SemiBold"/><TextBox Name="Deck" Margin="0,6,0,18" Text="New deck"/>
-<StackPanel Orientation="Horizontal"><Button Click="PickFiles" Content="+  Add files"/><Button Click="PickFolder" Content="+  Add folder"/><Button Click="Clear" Content="Clear sources"/></StackPanel>
-<TextBlock Margin="0,8" Foreground="{DynamicResource Muted}" Text="PDF with text, DOCX, PPTX, TXT, Markdown, HTML and HTM"/>
-<ListBox Name="Files" Height="100" BorderBrush="{DynamicResource Line}" FontSize="13" ScrollViewer.HorizontalScrollBarVisibility="Auto"/>
-<TextBlock Margin="0,16,0,6" Text="Pasted notes" FontWeight="SemiBold"/>
+<Style x:Key="title" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="FontSize" Value="28"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,0,0,6"/></Style>
+<Style x:Key="hint" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="14"/></Style>
+<Style x:Key="box" TargetType="Border"><Setter Property="Background" Value="{DynamicResource Surface}"/><Setter Property="CornerRadius" Value="14"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="20"/></Style>
+<Style TargetType="TabItem">
+<Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/><Setter Property="Cursor" Value="Hand"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+<Border Background="{TemplateBinding Background}" Padding="14,12" Margin="0,3" CornerRadius="8">
+<StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" FontSize="17" Text="{TemplateBinding Tag}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" Margin="0,0,13,0"/><TextBlock Text="{TemplateBinding Header}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"/></StackPanel></Border>
+<ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Card}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Selected}"/><Setter Property="Foreground" Value="{DynamicResource Accent}"/></Trigger></ControlTemplate.Triggers>
+</ControlTemplate></Setter.Value></Setter></Style>
+<DataTemplate x:Key="row"><Grid Margin="4,6"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+<StackPanel><TextBlock Text="{Binding Item.Deck}" FontSize="12" Foreground="{DynamicResource Accent}"/><TextBlock Text="{Binding Item.Card.Question}" TextWrapping="Wrap" FontSize="16" FontWeight="SemiBold" Margin="0,3"/><TextBlock Text="{Binding Item.Card.Answer}" Style="{StaticResource hint}"/></StackPanel>
+<Button Grid.Column="1" Content="{Binding Star}" FontSize="20" Foreground="{DynamicResource Warning}" ToolTip="Mark or unmark for revision" VerticalAlignment="Top" Click="StarRow" Margin="8,0,0,0" Padding="9,3"/></Grid></DataTemplate>
+<Style TargetType="ScrollBar">
+<Setter Property="Width" Value="12"/>
+<Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+<Grid Background="{DynamicResource Field}">
+<Track Name="PART_Track" IsDirectionReversed="True" Orientation="{TemplateBinding Orientation}">
+<Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+<Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Margin="3,2" CornerRadius="3" Background="{DynamicResource Muted}" Opacity=".48"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+<Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+</Track></Grid>
+</ControlTemplate></Setter.Value></Setter>
+<Style.Triggers><Trigger Property="Orientation" Value="Horizontal"><Setter Property="Width" Value="Auto"/><Setter Property="Height" Value="14"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar"><Track Name="PART_Track" Orientation="Horizontal"><Track.Thumb><Thumb/></Track.Thumb></Track></ControlTemplate></Setter.Value></Setter></Trigger></Style.Triggers></Style></Window.Resources>
+<Grid Background="{DynamicResource Base}">
+<Grid.ColumnDefinitions><ColumnDefinition Width="206"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<Border Name="Rail" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0" Padding="15,25">
+<DockPanel>
+<StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,28"><Image Name="Brand" Width="34" Height="34" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock FontSize="19" FontWeight="Bold" Margin="9,0,0,0" VerticalAlignment="Center" Text="DFlashCards"/></StackPanel>
+<StackPanel DockPanel.Dock="Bottom"><Button Name="Update" Click="OpenRelease" Visibility="Collapsed" Style="{StaticResource primary}" Margin="0,0,0,10"/>
+<Button Click="OpenSettings" Margin="0" ToolTip="Open model settings" Padding="12"><StackPanel Width="150"><TextBlock Text="LOCAL MODEL" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Muted}"/><TextBlock Name="ModelStatus" FontSize="13" TextWrapping="Wrap" Margin="0,4,0,0" Foreground="{DynamicResource Accent}"/></StackPanel></Button></StackPanel>
+<Grid/>
+</DockPanel></Border>
+<TextBlock Grid.Column="1" Name="Status" VerticalAlignment="Bottom" Margin="30,0,30,12" Foreground="{DynamicResource Muted}" FontSize="13" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self},Path=Text}"/>
+<TabControl Name="Tabs" Grid.ColumnSpan="2" SelectionChanged="Navigate">
+<TabControl.Template><ControlTemplate TargetType="TabControl"><Grid>
+<Grid.ColumnDefinitions><ColumnDefinition Width="206" Name="SideWidth"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel IsItemsHost="True" Margin="15,87,15,0" VerticalAlignment="Top" Name="Nav"/>
+<ContentPresenter Grid.Column="1" ContentSource="SelectedContent" Margin="30,27,30,41"/>
+</Grid><ControlTemplate.Triggers><DataTrigger Binding="{Binding RelativeSource={RelativeSource TemplatedParent},Path=Tag}" Value="focus"><Setter TargetName="SideWidth" Property="Width" Value="0"/><Setter TargetName="Nav" Property="Visibility" Value="Collapsed"/></DataTrigger></ControlTemplate.Triggers></ControlTemplate></TabControl.Template>
+<TabItem Header="Home" Tag="&#xE80F;">
+<ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+<DockPanel Margin="0,0,0,20"><Button Name="HomeCreate" DockPanel.Dock="Right" Content="+   Create cards" Click="GoCreate" Style="{StaticResource primary}" VerticalAlignment="Center" Margin="0"/>
+<StackPanel><TextBlock Text="Home" Style="{StaticResource title}"/><TextBlock Name="Summary" Style="{StaticResource hint}"/></StackPanel></DockPanel>
+<Border CornerRadius="18" Padding="28" ClipToBounds="True">
+<Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0.6"><GradientStop Color="#173638"/><GradientStop Color="#143338" Offset=".55"/><GradientStop Color="#194C46" Offset="1"/></LinearGradientBrush></Border.Background>
+<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.75*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel VerticalAlignment="Center">
+<TextBlock Name="Eyebrow" Foreground="#68EDBD" FontSize="12" FontWeight="Bold"/>
+<TextBlock Name="Welcome" Foreground="#F4FFFC" FontSize="27" FontWeight="SemiBold" TextWrapping="Wrap" MaxHeight="80" TextTrimming="CharacterEllipsis" Margin="0,8"/>
+<TextBlock Name="Intro" TextWrapping="Wrap" Foreground="#C4DCD9" FontSize="15" LineHeight="23"/>
+<WrapPanel Margin="0,21,0,0"><Button Name="MainAction" Click="PrimaryAction" Style="{StaticResource primary}" Foreground="#092D26" Background="#68EDBD"/><Button Name="SecondAction" Click="SecondaryAction" Background="#29504E" Foreground="White"/></WrapPanel>
 </StackPanel>
-<TextBox Name="Notes" AcceptsReturn="True"/>
-</DockPanel></DockPanel></TabItem>
-<TabItem Header="Drafts"><DockPanel>
-<StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,14,0,0">
-<Button Click="SaveSelected" Style="{StaticResource primary}" Content="Save selected"/><Button Click="SaveAll" Content="Save all"/><Button Click="Discard" Content="Discard remaining"/>
-</StackPanel>
-<TextBlock DockPanel.Dock="Top" Name="DraftLabel" Text="Generate cards to review them here." Margin="0,0,0,12"/>
-<ListBox Name="Drafts" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" BorderThickness="0" VirtualizingPanel.ScrollUnit="Pixel">
+<Viewbox Grid.Column="1" MaxHeight="190" Margin="8,0,0,0"><Canvas Width="242" Height="180">
+<Ellipse Width="167" Height="167" Fill="#205851" Canvas.Left="40" Canvas.Top="6"/>
+<Path Stroke="#52988A" StrokeThickness="1" Data="M5,90 A116,43 -18 1 1 234,75 A116,43 -18 1 1 5,90"/>
+<Border Width="132" Height="94" Background="#279B83" CornerRadius="11" Canvas.Left="42" Canvas.Top="41" RenderTransformOrigin=".5,.5"><Border.RenderTransform><RotateTransform Angle="-20"/></Border.RenderTransform></Border>
+<Border Width="132" Height="94" Background="#75EFCA" CornerRadius="11" Canvas.Left="55" Canvas.Top="38" RenderTransformOrigin=".5,.5"><Border.RenderTransform><RotateTransform Angle="-5"/></Border.RenderTransform></Border>
+<Border Width="132" Height="94" Background="#E2FFF5" CornerRadius="11" Canvas.Left="67" Canvas.Top="49" RenderTransformOrigin=".5,.5"><Border.RenderTransform><RotateTransform Angle="10"/></Border.RenderTransform><Grid><Ellipse Width="52" Height="52" Fill="#A7F3DC"/><Path Stroke="#126653" StrokeThickness="6" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M0 11L10 20L28 0" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></Border>
+<Path Fill="#87F9D3" Data="M205 6 Q206 23 222 24 Q206 25 205 42 Q203 25 188 24 Q203 23 205 6 M27 120 Q28 132 39 133 Q28 134 27 146 Q25 134 15 133 Q25 132 27 120"/>
+</Canvas></Viewbox></Grid></Border>
+<StackPanel Name="FirstSteps" Margin="0,24,0,0"><TextBlock Text="How it works" FontSize="20" FontWeight="SemiBold" Margin="0,0,0,14"/>
+<UniformGrid Columns="3"><Border Style="{StaticResource box}" Margin="0,0,8,0"><StackPanel><TextBlock Foreground="{DynamicResource Accent}" FontWeight="Bold" Text="01" FontSize="13"/><TextBlock Text="Add material" FontSize="17" FontWeight="SemiBold" Margin="0,9,0,6"/><TextBlock Style="{StaticResource hint}" Text="Use a document, folder or pasted notes. Ollama runs on your PC."/></StackPanel></Border><Border Style="{StaticResource box}" Margin="4,0,4,0"><StackPanel><TextBlock Foreground="{DynamicResource Accent}" FontWeight="Bold" Text="02" FontSize="13"/><TextBlock Text="Choose cards" FontSize="17" FontWeight="SemiBold" Margin="0,9,0,6"/><TextBlock Style="{StaticResource hint}" Text="Check each answer against its source. Save the cards you want."/></StackPanel></Border><Border Style="{StaticResource box}" Margin="8,0,0,0"><StackPanel><TextBlock Foreground="{DynamicResource Accent}" FontWeight="Bold" Text="03" FontSize="13"/><TextBlock Text="Study your deck" FontSize="17" FontWeight="SemiBold" Margin="0,9,0,6"/><TextBlock Style="{StaticResource hint}" Text="Reveal answers at your pace. Star cards to review again."/></StackPanel></Border></UniformGrid></StackPanel>
+<StackPanel Name="HomeLibrary" Margin="0,22,0,0">
+<DockPanel Margin="0,0,0,12"><Button DockPanel.Dock="Right" Content="View all decks   →" Click="GoDecks" Margin="0"/><TextBlock Text="Recent decks" VerticalAlignment="Center" FontSize="20" FontWeight="SemiBold"/></DockPanel>
+<ItemsControl Name="Recent"><ItemsControl.ItemTemplate><DataTemplate>
+<Border Style="{StaticResource box}" Margin="0,0,0,8" Padding="16,12"><DockPanel>
+<Button DockPanel.Dock="Right" Content="Study" Click="OpenStudy" Style="{StaticResource primary}" Margin="0"/>
+<Button DockPanel.Dock="Right" Content="Shuffle" Click="OpenMix"/>
+<Button DockPanel.Dock="Left" Click="OpenDeck" ToolTip="Browse deck" Background="{DynamicResource Selected}" Foreground="{DynamicResource Accent}" FontFamily="Segoe MDL2 Assets" FontSize="20" Content="&#xE8F1;"/>
+<StackPanel VerticalAlignment="Center" Margin="6,0,10,0"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Details}" Style="{StaticResource hint}"/></StackPanel>
+</DockPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+</StackPanel></StackPanel></ScrollViewer></TabItem><TabItem Header="Create cards" Tag="&#xE710;">
+<DockPanel>
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,16"><Button DockPanel.Dock="Right" Content="Write a card" Click="Manual" VerticalAlignment="Center"/><StackPanel><TextBlock Text="Create cards" Style="{StaticResource title}"/><TextBlock Style="{StaticResource hint}" Text="Generate drafts from your material or write a card by hand."/></StackPanel></DockPanel>
+<StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0"><ProgressBar Name="Busy" Visibility="Collapsed" Height="4" Margin="0,0,0,10" IsIndeterminate="True" Foreground="{DynamicResource Accent}"/>
+<DockPanel><Button DockPanel.Dock="Right" Name="Start" Style="{StaticResource primary}" Click="Generate" Content="Generate drafts   →" Margin="0"/><Button DockPanel.Dock="Right" Name="Stop" Click="Cancel" Content="Stop" Visibility="Collapsed"/><TextBlock Name="Tip" VerticalAlignment="Center" Style="{StaticResource hint}" Margin="0,0,12,0"/></DockPanel></StackPanel>
+<ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="Inputs">
+<Border Style="{StaticResource box}" Padding="16,12" Margin="0,0,0,10"><StackPanel>
+<DockPanel><Button DockPanel.Dock="Right" Content="Clear material" Click="Clear" Padding="10,6"/><TextBlock VerticalAlignment="Center" Text="1   Add study material" FontWeight="SemiBold" FontSize="17"/></DockPanel>
+<Border AllowDrop="True" Drop="DropSources" Background="{DynamicResource Field}" CornerRadius="10" Padding="12" Margin="0,9">
+<StackPanel><WrapPanel HorizontalAlignment="Center"><Button Click="PickFiles" Content="+  Choose files"/><Button Click="PickFolder" Content="Choose folder"/></WrapPanel>
+<TextBlock Style="{StaticResource hint}" TextAlignment="Center" Text="Or drag files here  ·  PDF, Word, PowerPoint, text, Markdown, HTML" Margin="0,9,0,0"/>
+<DockPanel Name="FileArea" Visibility="Collapsed" Margin="0,12,0,0"><Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="Remove" Click="RemoveFile"/><ListBox SelectionMode="Extended" Name="Files" MaxHeight="90" FontSize="13" ScrollViewer.HorizontalScrollBarVisibility="Auto"/></DockPanel>
+</StackPanel></Border>
+<TextBlock Text="Or paste your notes" Margin="0,0,0,6"/><TextBox Name="Notes" Height="66" AcceptsReturn="True" TextChanged="Validate"/>
+</StackPanel></Border>
+<Border Style="{StaticResource box}" Padding="16,12"><StackPanel><TextBlock Text="2   Choose a deck" FontWeight="SemiBold" FontSize="17"/><TextBlock Text="Enter a new name or choose an existing deck to add cards to it." Style="{StaticResource hint}" Margin="0,5,0,10"/>
+<DockPanel><Button Name="Existing" DockPanel.Dock="Right" Margin="8,0,0,0" Content="Existing decks  ▾" Click="PickExisting"/><TextBox Name="Deck" TextChanged="Validate" ToolTip="Deck name"/></DockPanel></StackPanel></Border>
+</StackPanel></ScrollViewer>
+</DockPanel></TabItem>
+<TabItem Header="Drafts" Tag="&#xE70F;" Name="DraftTab"><DockPanel>
+<TextBlock DockPanel.Dock="Top" Text="Review drafts" Style="{StaticResource title}"/>
+<TextBlock DockPanel.Dock="Top" Name="DraftLabel" Style="{StaticResource hint}" Margin="0,0,0,14"/>
+<WrapPanel DockPanel.Dock="Bottom" Name="SaveBar" Margin="0,14,0,0">
+<Button Click="SaveSelected" Style="{StaticResource primary}" Name="Keep" Content="Save selected"/><Button Click="SaveAll" Content="Save all"/><Button Click="SelectDrafts" Content="Select all"/><Button Click="ClearDrafts" Content="Select none"/><Button Click="Discard" Content="Discard remaining"/>
+</WrapPanel>
+<Grid><StackPanel Name="EmptyDrafts" VerticalAlignment="Center" HorizontalAlignment="Center"><TextBlock Text="No drafts to review" FontSize="21" FontWeight="SemiBold" HorizontalAlignment="Center"/><Button Content="Create cards" Click="GoCreate" Style="{StaticResource primary}" Margin="0,16,0,0"/></StackPanel><ListBox Name="Drafts" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" BorderThickness="0" VirtualizingPanel.ScrollUnit="Pixel">
 <ListBox.ItemTemplate><DataTemplate><Border Background="{DynamicResource Card}" Padding="16" CornerRadius="9" Margin="0,0,0,10">
-<DockPanel><CheckBox DockPanel.Dock="Left" IsChecked="{Binding Selected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,6,14,0"/>
+<DockPanel><CheckBox Click="DraftCount" DockPanel.Dock="Left" IsChecked="{Binding Selected,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" Margin="0,6,14,0"/>
 <StackPanel><TextBlock Text="{Binding Question}" TextWrapping="Wrap" FontSize="18" FontWeight="SemiBold"/><TextBlock Text="{Binding Answer}" TextWrapping="Wrap" Margin="0,6,0,10" Foreground="{DynamicResource Ink}"/>
 <TextBlock Text="{Binding Source}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource Accent}"/><TextBlock Text="{Binding Quote}" FontStyle="Italic" FontSize="14" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/></StackPanel></DockPanel>
-</Border></DataTemplate></ListBox.ItemTemplate></ListBox>
-</DockPanel></TabItem>
-<TabItem Header="My decks"><DockPanel>
-<TextBlock DockPanel.Dock="Top" Text="My decks" FontSize="25" FontWeight="SemiBold"/>
-<TextBlock DockPanel.Dock="Top" Text="Select one or more decks. Use Ctrl or Shift to combine them for study." Foreground="{DynamicResource Muted}" Margin="0,6,0,12"/>
-<WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12"><Button Content="Study" Style="{StaticResource primary}" Click="StudyDeck"/><Button Content="Shuffle" Click="MixDeck"/><Button Content="Add card" Click="Manual"/><Button Content="Rename" Click="Rename"/><Button Content="Delete deck" Click="DeleteDeck"/></WrapPanel>
-<ListBox DockPanel.Dock="Top" Name="Decks" SelectionMode="Extended" SelectionChanged="Filter" Height="125" DisplayMemberPath="Label"/>
+</Border></DataTemplate></ListBox.ItemTemplate></ListBox></Grid></DockPanel></TabItem>
+<TabItem Header="My decks" Tag="&#xE8F1;">
+<DockPanel>
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,16"><Button DockPanel.Dock="Right" Style="{StaticResource primary}" Margin="0" Content="+   Add card" Click="Manual"/><Button DockPanel.Dock="Right" Content="Generate cards" Click="AddToDeck"/><TextBlock Text="My decks" Style="{StaticResource title}"/></DockPanel>
+<Grid>
+<Grid Name="Browser"><Grid.ColumnDefinitions><ColumnDefinition Width="0.85*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+<Border Style="{StaticResource box}" Padding="10"><DockPanel>
+<TextBlock DockPanel.Dock="Top" FontWeight="SemiBold" Text="Decks" Margin="6,4,0,7"/>
+<TextBlock DockPanel.Dock="Top" Style="{StaticResource hint}" Text="Ctrl + click to combine decks" Margin="6,0,0,12"/>
+<WrapPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><Button Name="RenameDeck" Content="Rename" Padding="9,7" Click="Rename"/><Button Name="RemoveDeck" Content="Delete" ToolTip="Delete the selected deck and all its cards" Padding="9,7" Click="DeleteDeck"/></WrapPanel>
+<ListBox Name="Decks" SelectionMode="Extended" SelectionChanged="Filter" ScrollViewer.HorizontalScrollBarVisibility="Disabled" Background="Transparent" Padding="0"><ListBox.ItemTemplate><DataTemplate><StackPanel Margin="2,6"><TextBlock Text="{Binding Name}" TextWrapping="Wrap" FontWeight="SemiBold"/><TextBlock Margin="0,4,0,0" Text="{Binding Details}" Style="{StaticResource hint}" FontSize="13"/></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
+</DockPanel></Border>
+<Border Grid.Column="2" Style="{StaticResource box}" Padding="14"><DockPanel>
+<DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Right" Content="Study" Style="{StaticResource primary}" Click="StudyDeck" Name="ReadDeck" Margin="0"/><Button DockPanel.Dock="Right" Content="Shuffle" Click="MixDeck" Name="ShuffleDeck"/><TextBlock Name="DeckTitle" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" FontSize="18" FontWeight="SemiBold"/></DockPanel>
 <DockPanel DockPanel.Dock="Top" Margin="0,14"><TextBlock Text="Search cards" VerticalAlignment="Center" Margin="0,0,12,0"/><TextBox Name="Search" TextChanged="Filter"/></DockPanel>
-<WrapPanel DockPanel.Dock="Bottom" Margin="0,14,0,0"><Button Content="Toggle revision" Click="ToggleCards"/><Button Content="Edit card" Click="Edit"/><Button Content="Delete selected" Click="DeleteCards"/></WrapPanel>
-<ListBox Name="Cards" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
-</DockPanel></TabItem>
-<TabItem Header="Revision"><DockPanel>
-<TextBlock DockPanel.Dock="Top" Text="Marked for revision" FontSize="25" FontWeight="SemiBold"/>
-<TextBlock DockPanel.Dock="Top" Text="Filter by deck name or question" Margin="0,12,0,6"/>
-<TextBox Name="Query" DockPanel.Dock="Top" TextChanged="Filter"/>
-<WrapPanel DockPanel.Dock="Top" Margin="0,14"><Button Content="Study marked" Style="{StaticResource primary}" Click="StudyMarked"/><Button Content="Shuffle" Click="MixMarked"/><Button Content="Remove selected marks" Click="Unmark"/></WrapPanel>
-<ListBox Name="Marked" SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled"><ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Label}" TextWrapping="Wrap"/></DataTemplate></ListBox.ItemTemplate></ListBox>
-</DockPanel></TabItem>
-<TabItem Header="Study"><DockPanel>
-<DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Right" Name="Flag" Click="ToggleCurrent"/><TextBlock Name="Position" VerticalAlignment="Center" FontWeight="SemiBold"/></DockPanel>
+<WrapPanel DockPanel.Dock="Bottom" Margin="0,14,0,0"><Button Name="EditOne" Content="Edit" Click="Edit"/><Button Name="StarMany" Content="Toggle star" Click="ToggleCards"/><Button Name="RemoveMany" Content="Delete selected" Click="DeleteCards"/></WrapPanel>
+<Grid><ListBox Name="Cards" SelectionMode="Extended" SelectionChanged="EnableTools" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemTemplate="{StaticResource row}"/><TextBlock Name="NoCards" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{StaticResource hint}"/></Grid>
+</DockPanel></Border></Grid>
+<StackPanel Name="NoDecks" VerticalAlignment="Center" HorizontalAlignment="Center"><TextBlock Text="Create your first deck" Style="{StaticResource title}"/><TextBlock Style="{StaticResource hint}" Text="Give your cards a deck name when you save them."/><WrapPanel Margin="0,16,0,0"><Button Content="Generate cards" Click="GoCreate" Style="{StaticResource primary}"/><Button Content="Write a card" Click="Manual"/></WrapPanel></StackPanel>
+</Grid></DockPanel></TabItem>
+<TabItem Header="Revision" Tag="&#xE734;"><DockPanel>
+<TextBlock DockPanel.Dock="Top" Text="Revision" Style="{StaticResource title}"/>
+<TextBlock DockPanel.Dock="Top" Style="{StaticResource hint}" Text="Star cards in My decks or Study to keep them here. Click the star again to remove them." Margin="0,0,0,15"/>
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,14"><Button Name="RevStudy" DockPanel.Dock="Right" Content="Study marked" Style="{StaticResource primary}" Click="StudyMarked" Margin="8,0,0,0"/><Button Name="RevShuffle" DockPanel.Dock="Right" Content="Shuffle" Click="MixMarked" Margin="8,0,0,0"/><TextBlock VerticalAlignment="Center" Text="Search marked cards" Margin="0,0,10,0"/><TextBox Name="Query" TextChanged="Filter"/></DockPanel>
+<Button Name="RemoveStars" DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="0,12,0,0" Content="Unmark selected" Click="Unmark"/>
+<Grid><ListBox Name="Marked" SelectionMode="Extended" SelectionChanged="EnableTools" ScrollViewer.HorizontalScrollBarVisibility="Disabled" ItemTemplate="{StaticResource row}"/><StackPanel Name="NoMarks" HorizontalAlignment="Center" VerticalAlignment="Center"><TextBlock Name="MarkHint" FontSize="20" HorizontalAlignment="Center"/><Button Content="Browse decks" Click="GoDecks" Margin="0,15,0,0"/></StackPanel></Grid>
+</DockPanel></TabItem><TabItem Name="StudyTab" Header="Study" Tag="&#xE768;"><DockPanel>
+<DockPanel DockPanel.Dock="Top"><Button DockPanel.Dock="Left" Content="←   Decks" Click="GoDecks"/><Button DockPanel.Dock="Right" Name="Flag" Click="ToggleCurrent"/><TextBlock HorizontalAlignment="Center" Name="Position" VerticalAlignment="Center" FontWeight="SemiBold"/></DockPanel>
 <TextBlock DockPanel.Dock="Bottom" Text="←   →   Navigate       Space   Reveal       R   Revision       S   Shuffle       F11   Full screen" HorizontalAlignment="Center" Margin="0,16,0,0" Foreground="{DynamicResource Muted}"/>
-<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" DockPanel.Dock="Bottom"><Button Click="Previous" Content="Previous"/><Button Style="{StaticResource primary}" Click="Reveal" Name="Flip" Content="Reveal answer"/><Button Click="Next" Content="Next"/><Button Click="Mix" Content="Shuffle"/></StackPanel>
-<Border Margin="0,18" Background="{DynamicResource Card}" Padding="26" CornerRadius="14"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel VerticalAlignment="Center">
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" DockPanel.Dock="Bottom"><Button Name="BackCard" Click="Previous" Content="Previous"/><Button Style="{StaticResource primary}" Click="Reveal" Name="Flip" Content="Reveal answer"/><Button Click="Next" Name="Forward" Content="Next"/><Button Name="Reshuffle" Click="Mix" Content="Shuffle"/></StackPanel>
+<ProgressBar DockPanel.Dock="Top" Name="Progress" BorderThickness="0" Height="4" Margin="0,16,0,0" Background="{DynamicResource Card}" Foreground="{DynamicResource Accent}"/><Border Name="Face" MouseLeftButtonUp="Tap" ToolTip="Click to reveal or hide the answer" Cursor="Hand" Margin="0,18" Background="{DynamicResource Surface}" Padding="26" CornerRadius="14"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel VerticalAlignment="Center">
 <TextBlock Name="StudySource" Foreground="{DynamicResource Accent}" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,16"/>
 <TextBlock Name="Question" TextWrapping="Wrap" TextAlignment="Center" FontSize="25" FontWeight="SemiBold"/>
 <TextBlock Name="Answer" TextWrapping="Wrap" TextAlignment="Center" FontSize="20" Margin="0,22" Foreground="{DynamicResource Accent}"/>
 <TextBlock Name="Evidence" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" TextAlignment="Center"/>
 </StackPanel></ScrollViewer></Border>
 </DockPanel></TabItem>
-<TabItem Header="Settings"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
+<TabItem Header="Settings" Tag="&#xE713;"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel>
 <TextBlock Text="Settings" FontSize="26" FontWeight="SemiBold"/>
 <CheckBox Name="Light" Content="Use light theme" Margin="0,20" Click="Options"/>
 <TextBlock Text="Local model" FontSize="19" FontWeight="SemiBold"/>
@@ -85,4 +162,4 @@
 <WrapPanel><Button Content="Check now" Click="CheckNow"/><Button Content="Open releases" Click="OpenRelease"/></WrapPanel>
 <TextBlock Name="VersionLabel" Margin="0,16" Foreground="{DynamicResource Muted}"/>
 </StackPanel></ScrollViewer></TabItem>
-</TabControl></DockPanel></Border></Window>
+</TabControl></Grid></Window>

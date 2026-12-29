@@ -39,16 +39,16 @@ A Windows desktop app for turning local documents and notes into flashcards. Gen
 
 4. Open **Settings → Test connection and refresh models**. Select **gemma4:e2b**. Your choice is saved automatically. This app uses the loopback address above. No API key or account is required for a downloaded local model.
 5. To switch, pull a compatible local text generation model, for example with **ollama pull qwen3.5:4b**, refresh the list and select it. Models must support JSON output. Use locally downloaded models only. For sensitive material, check Ollama's configuration and disable any cloud features or work disconnected after setup.
-6. Start with a short paragraph in **Generate**. Check the question, answer and excerpt before importing a large folder.
+6. Start with a short paragraph in **Create cards**. Check the question, answer and excerpt before importing a large folder.
 
 ## Create and review
 
-- Choose a deck name. Reusing it appends cards. Add files, select a folder including subfolders, or paste notes. Folder import includes all supported files in that tree, so choose a dedicated folder.
+- Open **Create cards**. Drop files, select a folder including subfolders, or paste notes. Enter a deck name or pick an existing deck to append cards. Folder import includes all supported files in that tree, so choose a dedicated folder.
 - Supported inputs are PDFs with selectable text, DOCX, PPTX slide text, TXT, Markdown, and saved HTML or HTM. Scans, diagrams, encrypted documents, speaker notes, legacy Office formats, URLs and YouTube are outside this release.
-- **Generate cards** processes sections sequentially. **Stop** keeps completed drafts in memory. The app filters duplicate questions and checks for a matching source excerpt. A matching excerpt does not guarantee a correct answer.
+- **Generate drafts** processes sections sequentially. **Stop** keeps completed drafts in memory. The app filters duplicate questions and checks for a matching source excerpt. A matching excerpt does not guarantee a correct answer.
 - In **Drafts**, uncheck unwanted cards and choose **Save selected**, or use **Save all** to include every draft. Save before closing. Remaining drafts are temporary.
-- In **My decks**, browse, rename, add, edit, search or delete. Removing the final card also removes that deck. Select multiple decks using Ctrl or Shift, then **Study** or **Shuffle**. Shuffle affects the session only.
-- In **Study**, mark individual cards for later. **Revision** gathers marked cards across decks. Filter by deck name or question, shuffle the results or remove marks. Marks persist after restart.
+- In **My decks**, select a deck on the left to browse, rename, add, edit, search or delete. Removing the final card also removes that deck. Select multiple decks using Ctrl or Shift, then **Study** or **Shuffle**. Shuffle affects the session only.
+- In **Study**, click the card to reveal the answer. Star individual cards for later. Return to Home to resume the current session or choose Finish on the last card. **Revision** gathers marked cards across decks. Filter by deck name or question, shuffle the results or remove marks. Marks persist after restart.
 - Shortcuts in Study include Space to reveal or hide, arrow keys to navigate, R to toggle a mark, S to shuffle, F11 for full screen, and Esc to exit full screen or return to decks.
 
 ## Privacy, backup and upgrades

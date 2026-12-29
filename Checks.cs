@@ -38,9 +38,13 @@ public partial class MainWindow
             Check(Import.Folder(dir).Count() == 6, "Folder import");
             Check(Import.Split(new Passage("test", new string('a', 7500))).Count() == 3, "Long input");
             var w = new MainWindow { target = "Test" };
+            Check(!w.Start.IsEnabled && w.NoDecks.Visibility == System.Windows.Visibility.Visible && !w.StudyTab.IsEnabled, "Empty state");
+            w.Notes.Text = "Input"; w.Deck.Text = "Test"; Check(w.Start.IsEnabled, "Ready to generate");
             for (int i = 0; i < 4; i++) w.drafts.Add(new($"Q{i}", $"A{i}", "", "Synthetic") { Selected = i % 2 == 0 });
             w.Save(false); Check(Library.Load().Count == 2 && w.drafts.Count == 2, "Selected");
             w.Save(true);
+            Check(w.Tabs.SelectedIndex == 3 && w.Cards.Items.Count == 4 && !w.Start.IsEnabled, "Open saved deck");
+            w.Search.Text = "Q1"; Check(w.Cards.Items.Count == 1, "Search"); w.Search.Clear();
             var reopened = new MainWindow();
             reopened.BeginSession(reopened.library, true);
             reopened.ShowCard(true);
@@ -49,6 +53,9 @@ public partial class MainWindow
             Check(Library.Load().Count(x => x.Card.Marked) == 1 && reopened.Revision().Count() == 1, "Revision");
             reopened.ToggleCurrent(null!, null!);
             Check(!Library.Load().Any(x => x.Card.Marked), "Unmark");
+            reopened.index = 3; reopened.Next(null!, null!); Check(reopened.study.Count == 0 && reopened.Tabs.SelectedIndex == 0, "Finish session");
+            reopened.target = "More"; reopened.drafts.Add(new(new string('z', 1200), "answer", "", "Synthetic")); reopened.Save(true);
+            reopened.Decks.SelectAll(); reopened.MixDeck(null!, null!); Check(reopened.study.Count == 5, "Multi-deck study");
             using var json = System.Text.Json.JsonDocument.Parse("""{"tag_name":"v1.2.0","draft":false,"prerelease":false,"assets":[{"name":"DFlashCards-Setup.exe","state":"uploaded"}]}""");
             Check(ParseRelease(json.RootElement) == new Version(1, 2, 0, 0), "Release parsing");
             Console.WriteLine("Passed");
